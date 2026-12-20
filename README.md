@@ -58,11 +58,16 @@ After a successful run, use those desktop entries or the two shell scripts above
 
 ## Current stable release (Linux / source)
 
-**Linux / source release:** `v1.3.59` (tag **`v1.3.59`** on GitHub).
+**Linux / source release:** `v1.3.60` (tag **`v1.3.60`** on GitHub).
 
-**Windows:** Same version as Linux (`v1.3.59`). Build on a Windows VM with PyInstaller — see **Windows build** below.
+**Windows:** Same version as Linux (`v1.3.60`). Build on a Windows VM with PyInstaller — see **Windows build** below.
 
-Version **1.3.59** highlights:
+Version **1.3.60** highlights:
+
+- **Plugin add-ons list after an update:** the restarted app now uses the new plugin download tag immediately. Version 1.3.59 rewrote `deploy.env`, but the launcher had already loaded the previous tag, so the Plugin add-ons screen stayed blank until the app was started again.
+- Welcome screens show **Version 1.3.60**.
+
+### Previous release (v1.3.59)
 
 - **Plugin add-ons list after an update:** an in-app update now rewrites the plugin download tags in `deploy.env` to match the new version. Previously those tags stayed on the previous release, the plugin lookup failed, and the Plugin add-ons screen was blank.
 - Welcome screens show **Version 1.3.59**.
