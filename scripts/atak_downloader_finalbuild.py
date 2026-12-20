@@ -66,6 +66,7 @@ from git_update_check import (
     format_installed_version_label,
     run_startup_git_update_check,
     run_startup_release_update_check,
+    sync_plugin_asset_tags,
 )
 from tk_window_scaling import (
     apply_fixed_size_window,
@@ -92,6 +93,8 @@ def _bootstrap_deploy_env() -> None:
         project_root = Path(sys.executable).resolve().parent
     else:
         project_root = Path(__file__).resolve().parent.parent
+    # An earlier in-app update may have left the previous plugin-assets tag in deploy.env.
+    sync_plugin_asset_tags(project_root)
     for name in ("deploy.env", "deploy.env.example"):
         path = project_root / name
         if not path.is_file():

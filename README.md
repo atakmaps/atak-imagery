@@ -58,11 +58,16 @@ After a successful run, use those desktop entries or the two shell scripts above
 
 ## Current stable release (Linux / source)
 
-**Linux / source release:** `v1.3.58` (tag **`v1.3.58`** on GitHub).
+**Linux / source release:** `v1.3.59` (tag **`v1.3.59`** on GitHub).
 
-**Windows:** Same version as Linux (`v1.3.58`). Build on a Windows VM with PyInstaller — see **Windows build** below.
+**Windows:** Same version as Linux (`v1.3.59`). Build on a Windows VM with PyInstaller — see **Windows build** below.
 
-Version **1.3.58** highlights:
+Version **1.3.59** highlights:
+
+- **Plugin add-ons list after an update:** an in-app update now rewrites the plugin download tags in `deploy.env` to match the new version. Previously those tags stayed on the previous release, the plugin lookup failed, and the Plugin add-ons screen was blank.
+- Welcome screens show **Version 1.3.59**.
+
+### Previous release (v1.3.58)
 
 - **Unattended install:** `./install_linux.sh --quiet` (or `-q`) installs with no pop-up windows, no questions and no hints. It still removes only its own setup folder and nothing else. Unknown options are rejected before anything is installed.
 - The Device Installer and Imagery Downloader programs are unchanged from 1.3.57.
