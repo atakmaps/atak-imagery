@@ -367,6 +367,12 @@ def sync_plugin_asset_tags(repo_root: Path) -> None:
     if not version or version == "unknown":
         return
     tag = f"v{version}-plugin-assets"
+    # The desktop launcher exports deploy.env before Python starts, and the
+    # in-app update restarts with that same environment. Rewriting the file is
+    # not enough: the process would keep the previous tag and the plugin list
+    # would stay empty.
+    for key in _PLUGIN_ASSET_TAG_KEYS:
+        os.environ[key] = tag
     for name in ("deploy.env", "deploy.env.example"):
         path = repo_root / name
         if not path.is_file():
