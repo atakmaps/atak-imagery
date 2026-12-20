@@ -98,6 +98,7 @@ try:
         format_installed_version_label,
         run_startup_git_update_check,
         run_startup_release_update_check,
+        sync_plugin_asset_tags,
     )
     from tk_window_scaling import apply_resizable_window, ensure_window_stacking, scaled_int
 except Exception:  # pragma: no cover
@@ -111,6 +112,7 @@ except Exception:  # pragma: no cover
     format_installed_version_label = None  # type: ignore[assignment,misc]
     run_startup_git_update_check = None  # type: ignore[assignment]
     run_startup_release_update_check = None  # type: ignore[assignment]
+    sync_plugin_asset_tags = None  # type: ignore[assignment]
 
 APP_TITLE = "ATAK Device Installer"
 DEFAULT_ATAK_PACKAGE = "com.atakmap.app.civ"
@@ -312,6 +314,8 @@ def load_deploy_env_file() -> None:
             shutil.copy2(example, DEPLOY_ENV_PATH)
         except OSError:
             pass
+    if sync_plugin_asset_tags is not None:
+        sync_plugin_asset_tags(PROJECT_ROOT)
     _apply_deploy_env_file(DEPLOY_ENV_PATH)
     _apply_deploy_env_file(example)
 

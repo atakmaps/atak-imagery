@@ -350,6 +350,64 @@ def show_notice(parent: object, app_title: str, message: str, *, error: bool = F
     dlg.wait_window()
 
 
+_PLUGIN_ASSET_TAG_KEYS = (
+    "ATAK_ADDON_PLUGIN_RELEASE_TAG",
+    "ATAK_PROTECTED_IMPORT_RELEASE_TAG",
+)
+
+
+def sync_plugin_asset_tags(repo_root: Path) -> None:
+    """Point deploy.env plugin-asset tags at this install's VERSION.
+
+    install_linux.sh already rewrites these two keys to v<VERSION>-plugin-assets.
+    The in-app updater replaces scripts and VERSION and used to leave deploy.env
+    on the previous tag, which 404s after that plugin-assets release is renamed.
+    """
+    version = read_version_file(repo_root).strip().lstrip("v")
+    if not version or version == "unknown":
+        return
+    tag = f"v{version}-plugin-assets"
+    for name in ("deploy.env", "deploy.env.example"):
+        path = repo_root / name
+        if not path.is_file():
+            continue
+        try:
+            original = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        lines = original.splitlines()
+        seen = set()
+        changed = False
+        for i, line in enumerate(lines):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "=" not in stripped:
+                continue
+            key = stripped.split("=", 1)[0].strip()
+            if key not in _PLUGIN_ASSET_TAG_KEYS:
+                continue
+            seen.add(key)
+            replacement = f"{key}={tag}"
+            if line != replacement:
+                lines[i] = replacement
+                changed = True
+        missing = [key for key in _PLUGIN_ASSET_TAG_KEYS if key not in seen]
+        if missing and name == "deploy.env":
+            if lines and lines[-1].strip():
+                lines.append("")
+            for key in missing:
+                lines.append(f"{key}={tag}")
+            changed = True
+        if not changed:
+            continue
+        text = "\n".join(lines)
+        if original.endswith("\n"):
+            text += "\n"
+        try:
+            path.write_text(text, encoding="utf-8")
+        except OSError:
+            continue
+
+
 def read_version_file(repo_root: Path) -> str:
     vf = repo_root / "VERSION"
     if vf.is_file():
@@ -513,6 +571,7 @@ def _perform_update_and_restart(repo_root: Path, app_title: str, parent: Optiona
         show_notice(parent, app_title, f"Could not fast-forward main.\nResolve manually in:\n{repo_root}\n\n{err or 'git pull failed'}", error=True)
         return
 
+    sync_plugin_asset_tags(repo_root)
     _prep()
     show_notice(parent, app_title, "Update complete. The application will restart.")
     os.execv(sys.executable, [sys.executable, *sys.argv])
@@ -875,6 +934,8 @@ def _worker_download_and_apply(
 
             # Update VERSION at repo root
             shutil.copy2(tmp / "VERSION", repo_root / "VERSION")
+            # Match install_linux.sh: plugin downloads follow the new VERSION.
+            sync_plugin_asset_tags(repo_root)
 
     except Exception as exc:
         dl_state.error = str(exc)

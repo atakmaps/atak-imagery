@@ -1,11 +1,15 @@
 # AGENT.md — atak-imagery / pipeline
 
-Updated: 2026-10-26
+Updated: 2026-12-20
 
 ## Goal
 Keep the Linux Device Installer and Imagery Downloader stable; Windows follows by sync.
 
 ## Done
+- **Unreleased, branch `feature/plugin-tag-sync`:** blank Plugin add-ons list. In-app update left `deploy.env` on `v1.3.57-plugin-assets` after that release was renamed to `v1.3.58-plugin-assets`. `sync_plugin_asset_tags()` now rewrites both plugin-asset tags to `v<VERSION>-plugin-assets` on startup, after the zip updater, and after a git update. Installed `~/.local/share/atak-imagery/deploy.env` was pointed at `v1.3.58-plugin-assets` so the current 1.3.58 install can list plugins again. Full `sync_windows_build.py` was not run because it deletes `windows_build/data/bundled_plugins/`.
+
+## Last user commit
+Pending this commit on `feature/plugin-tag-sync`.
 - **v1.3.58** (Linux): `./install_linux.sh --quiet|-q` unattended install (no dialogs/hints, never deletes the setup folder; unknown options rejected). Apps unchanged from 1.3.57.
 - **v1.3.57** (Linux): fixed Tk default-root bug after the add-ons step (radius/MGRS fields read empty) via `install_tk_destroy_guard()` in `git_update_check.py`; protected-import password prompt shown on main thread; add-ons refresh runs once (preflight only); TAK-UV-CORE excluded from add-ons by package id.
 - v1.3.56: update notices use app font and are centered (`show_notice`). Windows `ATAKSetup-v1.3.56.exe` was published by the Windows session.
